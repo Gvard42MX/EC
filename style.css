@@ -1,0 +1,724 @@
+/* ==========================================
+   BASE & TYPOGRAPHY
+========================================== */
+body {
+    font-family: 'Inter', sans-serif;
+    scroll-behavior: smooth;
+    margin: 0;
+    padding: 0;
+    background-color: #F7FAFC;
+    padding-top: 80px; /* RUANG UNTUK NAVBAR FIXED */
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+}
+
+/* ==========================================
+   UTILITY CLASSES
+========================================== */
+
+/* Gradient Text */
+.gradient-text {
+    background: linear-gradient(135deg, #70d1f1 0%, #448bfd 50%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Blue Gradient Background */
+.gradient-bg {
+    background: linear-gradient(135deg, #ebebeb 0%, #ffffff 50%, #f4f6ff 100%);
+}
+
+/* Text Shadow */
+.text-shadow {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Glass Effect */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Hover Effects */
+.hover-lift {
+    transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+/* Card Hover */
+.card-hover {
+    transition: all 0.3s ease;
+    border-radius: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.card-hover:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(30, 64, 175, 0.15);
+    border-color: #3b82f6;
+}
+
+/* ==========================================
+   NAVBAR - PERBAIKAN UTAMA
+========================================== */
+nav {
+    position: fixed !important;
+    top: 0 !important;
+    width: 100% !important;
+    z-index: 1000 !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(10px) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.nav-link {
+    color: #1A202C;
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+    color: #2B6CB0;
+    background-color: rgba(43, 108, 176, 0.05);
+}
+.logo-text p {
+            color: #3b82f6;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+.nav-link.active {
+    background-color: #2B6CB0;
+    color: white !important;
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
+    border: 1px solid #E2E8F0;
+}
+
+.dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    body {
+        padding-top: 70px; /* RUANG UNTUK NAVBAR MOBILE */
+    }
+    
+    .navbar-container {
+        position: relative;
+        min-height: 70px;
+    }
+    
+    .mobile-menu-btn {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 60;
+    }
+    
+    .logo-container {
+        max-width: 70%;
+    }
+    
+    .logo-text h1 {
+        font-size: 1rem !important;
+        line-height: 1.2;
+    }
+    
+    .logo-text p {
+        font-size: 0.6rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Mobile Menu */
+    #mobileMenu {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: white;
+        z-index: 50;
+        padding-top: 80px;
+        overflow-y: auto;
+        animation: slideRight 0.3s ease-out;
+    }
+    
+    @keyframes slideRight {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(0); }
+    }
+    
+    .mobile-menu-content {
+        padding: 20px;
+    }
+    
+    .mobile-menu-item {
+        padding: 16px 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 16px;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+/* ==========================================
+   HERO SECTION - PERBAIKAN UTAMA
+========================================== */
+#home {
+    position: relative;
+    overflow: hidden;
+    margin-top: -80px; /* KOMPENSASI PADDING BODY */
+    padding-top: 80px; /* SAMA DENGAN PADDING BODY */
+}
+
+#home .relative {
+    height: calc(100vh - 80px) !important; /* KURANGI TINGGI DENGAN NAVBAR */
+    min-height: 500px;
+    position: relative;
+}
+
+/* Hero Overlay */
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6));
+    z-index: 10;
+}
+
+/* Wave Background Animation */
+.wave-bg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 20%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: wave 12s linear infinite;
+    z-index: 5;
+}
+
+@keyframes wave {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Floating Shapes */
+.floating-shape {
+    position: absolute;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(96, 165, 250, 0.05) 100%);
+    border-radius: 50%;
+    z-index: 0;
+}
+
+/* Hero Title */
+.hero-title {
+    font-size: 4rem;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    #home {
+        margin-top: -70px;
+        padding-top: 70px;
+    }
+    
+    #home .relative {
+        height: calc(100vh - 70px) !important;
+        min-height: 400px;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+}
+
+/* Hero Subtitle */
+.hero-subtitle {
+    font-size: 1.5rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .hero-subtitle {
+        font-size: 1.2rem;
+    }
+}
+
+/* ==========================================
+   SERVICE CARDS
+========================================== */
+.service-grid-item {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.service-grid-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.service-grid-item:hover::before {
+    transform: scaleX(1);
+}
+
+/* ==========================================
+   LOGO STYLING - DIPERBAIKI
+========================================== */
+.logo-img {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+@media (max-width: 768px) {
+    .logo-img {
+        height: 50px;
+    }
+}
+
+/* ==========================================
+   MOTTO SECTION
+========================================== */
+.motto-text {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #1A202C;
+}
+
+.motto-subtext {
+    font-size: 1.2rem;
+    color: #4A5568;
+}
+
+/* ==========================================
+   MOBILE MENU FIXES
+========================================== */
+@media (max-width: 768px) {
+    #mobileMenu:not(.hidden) {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+    
+    body.menu-open {
+        overflow: hidden !important;
+        height: 100vh !important;
+    }
+}
+
+/* ==========================================
+   CONTACT SECTION
+========================================== */
+
+/* Contact Grid Layout */
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+/* Contact Cards */
+.contact-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.contact-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-5px);
+}
+
+/* Contact Icon */
+.contact-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Business Hours */
+.hours-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.hours-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+.hours-day {
+    font-weight: 500;
+}
+
+.hours-time {
+    font-weight: 700;
+    color: #fff;
+}
+
+.closed {
+    color: #EF4444 !important;
+    font-weight: 700;
+}
+
+/* Social Links */
+.social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.social-link {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    color: #fff;
+}
+
+.social-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-3px);
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+/* Footer Grid */
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Footer Brand */
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.footer-logo {
+    width: 50px;
+    height: 50px;
+    background: #1F2937;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.footer-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.footer-description {
+    color: #9CA3AF;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+/* Footer Badges */
+.footer-badges {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.footer-badge {
+    width: 40px;
+    height: 40px;
+    background: #1F2937;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.75rem;
+}
+
+/* Footer Links */
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 0.75rem;
+}
+
+.footer-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #9CA3AF;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 0.875rem;
+}
+
+.footer-links a:hover {
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.footer-links i {
+    font-size: 0.625rem;
+    color: #4B5563;
+}
+
+/* Newsletter Form */
+.newsletter-form {
+    display: flex;
+    margin-top: 1rem;
+}
+
+.newsletter-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 8px 0 0 8px;
+    color: #fff;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+}
+
+.newsletter-input::placeholder {
+    color: #6B7280;
+}
+
+.newsletter-input:focus {
+    border-color: #4B5563;
+}
+
+.newsletter-button {
+    padding: 0.75rem 1.25rem;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.newsletter-button:hover {
+    background: #E5E7EB;
+}
+
+/* Footer Bottom */
+.footer-bottom {
+    border-top: 1px solid #1F2937;
+    padding-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+    .footer-bottom {
+        flex-direction: row;
+    }
+}
+
+.footer-legal {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.footer-legal a {
+    color: #9CA3AF;
+    text-decoration: none;
+    font-size: 0.75rem;
+    transition: color 0.3s ease;
+}
+
+.footer-legal a:hover {
+    color: #fff;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .hero-title {
+        font-size: 3rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    /* Hero Section */
+    .hero-title {
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+        line-height: 1.5;
+    }
+    
+    /* Logo */
+    .logo-img {
+        height: 40px;
+    }
+    
+    /* Motto Section */
+    .motto-text {
+        font-size: 1.5rem;
+    }
+    
+    .motto-subtext {
+        font-size: 1rem;
+    }
+    
+    /* Contact Section */
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-card {
+        padding: 1.5rem;
+    }
+    
+    /* Footer */
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .footer-legal {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+}
+
+/* Small Mobile */
+@media (max-width: 480px) {
+    body {
+        padding-top: 65px;
+    }
+    
+    #home {
+        margin-top: -65px;
+        padding-top: 65px;
+    }
+    
+    #home .relative {
+        height: calc(100vh - 65px) !important;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+    
+    .motto-text {
+        font-size: 1.2rem;
+    }
+    
+    .logo-img {
+        height: 35px;
+    }
+    
+    .contact-card {
+        padding: 1.25rem;
+    }
+    
+    .contact-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+}

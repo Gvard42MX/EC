@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Akuntansi - EC Consulting</title>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css">
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-up': 'fadeUp 0.6s ease-out',
+                        'slide-right': 'slideRight 0.3s ease-out',
+                        'pulse-ring': 'pulseRing 2s infinite',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideRight: {
+                            '0%': { opacity: '0', transform: 'translateX(-20px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        pulseRing: {
+                            '0%': { boxShadow: '0 0 0 0 rgba(37, 99, 235, 0.4)' },
+                            '70%': { boxShadow: '0 0 0 10px rgba(37, 99, 235, 0)' },
+                            '100%': { boxShadow: '0 0 0 0 rgba(37, 99, 235, 0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============ GLOBAL STYLES ============ */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .floating-shape {
+            position: absolute;
+            background: linear-gradient(135deg, #2563eb22 0%, #1d4ed822 100%);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            z-index: 0;
+        }
+
+        /* ============ DOCS VIEWER ============ */
+        .docs-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .docs-viewer.active {
+            display: flex;
+        }
+
+        .docs-toolbar {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .docs-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .docs-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .docs-toolbar-btn {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .docs-toolbar-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .docs-toolbar-icon-btn {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        .docs-toolbar-icon-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .docs-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .docs-container {
+            flex: 1;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pdf-viewer {
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pdf-canvas-container {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .pdf-page {
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+
+        .pdf-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6b7280;
+        }
+
+        .pdf-loading i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        .pdf-controls {
+            background: white;
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-info {
+            font-size: 0.875rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* Print styles */
+        @media print {
+            .docs-viewer {
+                position: static;
+                display: block;
+                animation: none;
+            }
+            
+            .docs-toolbar,
+            .pdf-controls {
+                display: none;
+            }
+            
+            .docs-container {
+                overflow: visible;
+                background: white;
+            }
+            
+            .pdf-canvas-container {
+                padding: 0;
+            }
+            
+            .pdf-page {
+                box-shadow: none;
+                margin: 0;
+            }
+        }
+
+        /* ============ NAVBAR ============ */
+        nav {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .logo-text h1 {
+            color: #000000;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #3b82f6;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .nav-link {
+            color: #4b5563;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #1e40af;
+            background-color: #eff6ff;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            min-width: 280px;
+            z-index: 100;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        /* ============ HEADER SECTION ============ */
+        .subcategory-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            padding: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            color: white;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-icon.accounting {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(37, 99, 235, 0.3) 100%);
+        }
+
+        .subcategory-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .subcategory-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar-nav {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.5rem 0.75rem;
+            color: #6b7280;
+            text-decoration: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #eff6ff;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            background-color: #eff6ff;
+            color: #2563eb;
+            border-left-color: #2563eb;
+            font-weight: 600;
+        }
+
+        /* ============ CONTENT AREA ============ */
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .subcategory-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            border-top: 4px solid #2563eb;
+        }
+
+        .subcategory-card h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eff6ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ============ ARTICLES GRID ============ */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .article-preview-card {
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .article-preview-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: #2563eb;
+        }
+
+        .article-preview-image {
+            height: 150px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .article-preview-image i {
+            font-size: 3rem;
+            color: rgba(37, 99, 235, 0.2);
+        }
+
+        .article-preview-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 150px);
+        }
+
+        .article-preview-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .article-preview-excerpt {
+            color: #6b7280;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+            flex-grow: 1;
+        }
+
+        .article-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tag {
+            padding: 0.125rem 0.5rem;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #dbeafe;
+        }
+
+        .article-preview-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .article-preview-date {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .article-preview-read-btn {
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .article-preview-read-btn:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* ============ UTILITIES ============ */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .header-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+
+            .subcategory-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .subcategory-header p {
+                font-size: 1rem;
+            }
+
+            .sidebar-nav {
+                position: static;
+            }
+            
+            .docs-toolbar {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+        }
+    </style>
+    
+</head>
+<body class="text-gray-800 overflow-x-hidden relative">
+
+<!-- Animated Background Elements -->
+<div class="floating-shape w-96 h-96 -top-40 -left-40 animate-float" style="animation-delay: 0s;"></div>
+<div class="floating-shape w-80 h-80 top-1/4 -right-20 animate-float" style="animation-delay: 1s;"></div>
+
+<!-- NAVBAR -->
+<nav class="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
+    <div class="max-w-7xl mx-auto navbar-container">
+        <div class="flex justify-between items-center px-6 py-4">
+            <!-- Logo -->
+            <a href="../index.html" class="flex items-center space-x-4 logo-container group">
+                <div class="p-2 rounded-xl shadow-md border border-gray-200">
+                    <div class="h-16 w-16 bg-white rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+                       <img src="../Logo.png" alt="EC Consulting Logo" class="logo-img">
+                    </div>
+                </div>
+                <div class="logo-text">
+                    <h1 class="text-xl font-bold text-primary">EC CONSULTING</h1>
+                    <p class="text-sm text-accent font-medium">Accountant, Tax Consultant & Tax Attorney</p>
+                    <p class="text-xs text-gray-600">会计员，税务顾问&税务律师</p>
+                </div>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-2">
+                <a href="../index.html" class="nav-link px-5 py-3 rounded-lg font-medium">Home</a>
+                <a href="../index.html#about" class="nav-link px-5 py-3 rounded-lg font-medium">About</a>
+                <a href="../services.html" class="nav-link px-5 py-3 rounded-lg font-medium">Services</a>
+                
+                <!-- ARTIKEL Dropdown -->
+                <div class="relative group dropdown">
+                    <button class="nav-link px-5 py-3 rounded-lg font-medium flex items-center space-x-2">
+                        <i class="fas fa-newspaper"></i>
+                        <span>Artikel</span>
+                        <i class="fas fa-chevron-down text-xs ml-1 transition-transform group-hover:rotate-180"></i>
+                    </button>
+                    <div class="absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 dropdown-menu z-50">
+                        <div class="p-4">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-newspaper text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-primary">Artikel & Analisis</h3>
+                                    <p class="text-sm text-gray-500">Terbaru dari tim ahli</p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <a href="Artikel.html" class="flex flex-col items-center p-4 hover:bg-blue-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-book text-blue-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Semua Artikel</span>
+                                </a>
+                                
+                                <a href="accounting.html" class="flex flex-col items-center p-4 hover:bg-blue-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-calculator text-blue-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Akuntansi</span>
+                                </a>
+                                
+                                <a href="tax.html" class="flex flex-col items-center p-4 hover:bg-green-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-percent text-green-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Pajak</span>
+                                </a>
+                            </div>
+                            
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- RESUME Dropdown -->
+                <div class="relative group dropdown">
+                    <button class="nav-link px-5 py-3 rounded-lg font-medium flex items-center space-x-2">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Resume</span>
+                        <i class="fas fa-chevron-down text-xs ml-1 transition-transform group-hover:rotate-180"></i>
+                    </button>
+                    <div class="absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 dropdown-menu z-50">
+                        <div class="p-4">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-file-alt text-red-600"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-primary">Putusan & Uji Materi</h3>
+                                    <p class="text-sm text-gray-500">Analisis hukum mendalam</p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <a href="resume.html" class="flex flex-col items-center p-4 hover:bg-red-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-folder text-red-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Semua Resume</span>
+                                </a>
+                                
+                                <a href="resume-putusan-pajak.html" class="flex flex-col items-center p-4 hover:bg-red-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-gavel text-red-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Resume Putusan</span>
+                                </a>
+                                
+                                <a href="putusan-ma.html" class="flex flex-col items-center p-4 hover:bg-orange-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-balance-scale text-orange-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Putusan MA</span>
+                                </a>
+                                
+                                <a href="uji-materi-ma.html" class="flex flex-col items-center p-4 hover:bg-purple-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-landmark text-purple-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Uji Materi</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="../index.html#contact" class="nav-link px-5 py-3 rounded-lg font-medium">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuBtn" class="md:hidden text-blue-600 text-2xl mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 bg-white z-50 hidden">
+        <div class="mobile-menu-content">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg">
+                        <img src="../Logo.png" alt="EC Consulting Logo" class="h-8 w-auto">
+                    </div>
+                    <h2 class="font-bold text-gray-800">EC CONSULTING</h2>
+                </div>
+                <button id="closeMobileMenu" class="text-gray-800 text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-4">
+                <a href="../index.html" class="mobile-menu-item font-medium">
+                    <span>Home</span>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                <a href="../index.html#about" class="mobile-menu-item font-medium">
+                    <span>About</span>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                <a href="../services.html" class="mobile-menu-item font-medium">
+                    <span>Services</span>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                
+                <!-- Artikel Section -->
+                <div class="pt-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-newspaper text-blue-600 text-sm"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800">Artikel</h3>
+                    </div>
+                    <div class="space-y-2 ml-4">
+                        <a href="artikel.html" class="flex items-center justify-between p-3 hover:bg-blue-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-book text-blue-600 mr-3"></i>
+                                <span class="text-gray-700">Semua Artikel</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        <a href="accounting.html" class="flex items-center justify-between p-3 hover:bg-blue-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-calculator text-blue-600 mr-3"></i>
+                                <span class="text-gray-700">Akuntansi</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        <a href="tax.html" class="flex items-center justify-between p-3 hover:bg-green-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-percent text-green-600 mr-3"></i>
+                                <span class="text-gray-700">Pajak</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Resume Section -->
+                <div class="pt-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-file-alt text-red-600 text-sm"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800">Resume</h3>
+                    </div>
+                    <div class="space-y-2 ml-4">
+                        <a href="resume.html" class="flex items-center justify-between p-3 hover:bg-red-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-folder text-red-600 mr-3"></i>
+                                <span class="text-gray-700">Semua Resume</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        <a href="resume-putusan-pajak.html" class="flex items-center justify-between p-3 hover:bg-red-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-gavel text-red-600 mr-3"></i>
+                                <span class="text-gray-700">Resume Putusan</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        <a href="putusan-ma.html" class="flex items-center justify-between p-3 hover:bg-orange-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-balance-scale text-orange-600 mr-3"></i>
+                                <span class="text-gray-700">Putusan MA</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                        <a href="uji-materi-ma.html" class="flex items-center justify-between p-3 hover:bg-purple-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-landmark text-purple-600 mr-3"></i>
+                                <span class="text-gray-700">Uji Materi</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <a href="../index.html#contact" class="mobile-menu-item font-medium mt-8">
+                    <span>Contact</span>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HEADER SECTION -->
+<section class="subcategory-header">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        <div class="header-content">
+            <div class="header-icon accounting">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <div>
+                <h1><i class="fas fa-calculator"></i> Akuntansi</h1>
+                <p>Artikel, panduan, dan analisis akuntansi terbaru untuk bisnis Anda</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="max-w-7xl mx-auto px-4 md:px-8 py-8">
+    <div class="main-content">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <h3>Kategori Akuntansi</h3>
+                <div class="nav-items">
+                    <a class="nav-item active" onclick="loadCategory('dasar')">
+                        <i class="fas fa-file-invoice-dollar"></i> Akuntansi Dasar
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('keuangan')">
+                        <i class="fas fa-chart-line"></i> Akuntansi Keuangan
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('biaya')">
+                        <i class="fas fa-money-bill-wave"></i> Akuntansi Biaya
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('manajemen')">
+                        <i class="fas fa-chart-bar"></i> Akuntansi Manajemen
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <h3>Topik Lanjutan</h3>
+                <div class="nav-items">
+                    <a class="nav-item" onclick="loadCategory('audit')">
+                        <i class="fas fa-search-dollar"></i> Audit & Assurance
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('pajak')">
+                        <i class="fas fa-receipt"></i> Akuntansi Pajak
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('sistem')">
+                        <i class="fas fa-cogs"></i> Sistem Informasi Akuntansi
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('forensic')">
+                        <i class="fas fa-fingerprint"></i> Forensic Accounting
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div id="categoryContent">
+                <!-- Content akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- DOCS VIEWER -->
+<div id="docsViewer" class="docs-viewer">
+    <div class="docs-toolbar">
+        <div class="docs-toolbar-left">
+            <button class="docs-toolbar-btn" onclick="closeDocsViewer()">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Daftar
+            </button>
+            <div class="flex items-center gap-2">
+                <button class="docs-toolbar-icon-btn" title="Zoom In" onclick="zoomIn()">
+                    <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="docs-toolbar-icon-btn" title="Zoom Out" onclick="zoomOut()">
+                    <i class="fas fa-search-minus"></i>
+                </button>
+                <span id="zoomLevel" class="text-sm text-gray-600">100%</span>
+            </div>
+        </div>
+        
+        <div class="docs-toolbar-right">
+            <button class="docs-toolbar-icon-btn" title="Print" onclick="printDocument()">
+                <i class="fas fa-print"></i>
+            </button>
+            <button class="docs-toolbar-btn primary" onclick="printDocument()">
+                <i class="fas fa-print"></i>
+                Cetak Dokumen
+            </button>
+        </div>
+    </div>
+    
+    <div class="docs-title" id="docsTitle">
+        <i class="fas fa-file-pdf text-blue-500"></i>
+        <span>Loading document...</span>
+    </div>
+    
+    <div class="docs-container">
+        <div class="pdf-viewer">
+            <div id="pdfCanvasContainer" class="pdf-canvas-container">
+                <div class="pdf-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading document...</p>
+                </div>
+            </div>
+            <div class="pdf-controls">
+                <button class="docs-toolbar-icon-btn" onclick="previousPage()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span class="page-info">
+                    Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                </span>
+                <button class="docs-toolbar-icon-btn" onclick="nextPage()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-gray-300 py-12 border-t border-gray-800">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="grid md:grid-cols-4 gap-8 mb-8">
+            <!-- Brand -->
+            <div>
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="bg-blue-50 p-2 rounded-lg">
+                        <img src="../Logo.png" alt="Logo" class="h-10 w-auto object-contain">
+                    </div>
+                    <h3 class="text-xl font-bold text-white">EC CONSULTING</h3>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">Professional accounting and tax solutions for sustainable business growth</p>
+                <div class="flex space-x-2">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-award text-white text-sm"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-sm"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-certificate text-white text-sm"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services -->
+            <div>
+                <h4 class="font-semibold text-white mb-4 text-lg">Services</h4>
+                <ul class="space-y-3">
+                    <li><a href="../services.html#accounting" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Accounting Services</a></li>
+                    <li><a href="../services.html#tax" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-green-500 mr-2 text-xs"></i>Tax Planning & Compliance</a></li>
+                    <li><a href="../services.html#litigation" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-purple-500 mr-2 text-xs"></i>Litigation Support</a></li>
+                    <li><a href="../services.html#judicial-review" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-red-500 mr-2 text-xs"></i>Judicial Review</a></li>
+                </ul>
+            </div>
+
+            <!-- Company -->
+            <div>
+                <h4 class="font-semibold text-white mb-4 text-lg">Company</h4>
+                <ul class="space-y-3">
+                    <li><a href="../index.html#about" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>About Us</a></li>
+                    <li><a href="../services.html" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Our Services</a></li>
+                    <li><a href="../index.html#contact" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Contact Us</a></li>
+                    <li><a href="../index.html#vision-mission" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Vision & Mission</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div>
+                <h4 class="font-semibold text-white mb-4 text-lg">Stay Updated</h4>
+                <p class="text-sm text-gray-400 mb-4">Subscribe to our newsletter for the latest insights</p>
+                <div class="flex">
+                    <input type="email" class="bg-gray-800 text-white p-3 rounded-l-lg w-full focus:outline-none" placeholder="Your email" />
+                    <button class="bg-blue-600 text-white p-3 rounded-r-lg hover:opacity-90 transition-all">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-800 pt-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm text-gray-400">&copy; 2025 EC Consulting. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-all text-sm">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-all text-sm">Terms of Service</a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-all text-sm">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button id="backToTop" class="fixed bottom-8 right-8 gradient-bg text-white p-3 rounded-full shadow-2xl z-40 hover:scale-110 transition-all transform opacity-0 invisible">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- JavaScript -->
+<script>
+    // Set up PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    
+    // ==================== DATA DOKUMEN AKUNTANSI ====================
+    const accountingDocuments = {
+        'dasar': [
+            {
+                id: 'dasar-1',
+                title: "Prinsip Dasar Akuntansi yang Harus Diketahui",
+                date: "15 Desember 2025",
+                excerpt: "Memahami prinsip-prinsip dasar akuntansi yang menjadi fondasi dalam pencatatan transaksi keuangan perusahaan.",
+                tags: ["Basic", "Principles", "Fundamental"],
+                icon: "file-invoice-dollar",
+                readTime: "10 min read",
+                    pdfUrl: "../pdf/Keuangan.pdf"
+                },
+            {
+                id: 'dasar-2',
+                title: "Siklus Akuntansi: Dari Transaksi hingga Laporan Keuangan",
+                date: "10 Desember 2025",
+                excerpt: "Penjelasan lengkap mengenai tahapan dalam siklus akuntansi mulai dari pencatatan transaksi hingga penyusunan laporan keuangan.",
+                tags: ["Cycle", "Financial Statements", "Process"],
+                icon: "sync-alt",
+                readTime: "12 min read",
+                pdfUrl: "../pdf/Seri PPN-No.3 Kesalahan Pengisian Kolom di SSP Atas Pembayaran PPN u.BKP Tidak Berwujud, JKP Dari Luar Daerah Pabean.pdf"
+            },
+            {
+                id: 'dasar-3',
+                title: "Jurnal dan Buku Besar: Teknik Pencatatan yang Efektif",
+                date: "5 Desember 2025",
+                excerpt: "Panduan lengkap tentang pencatatan transaksi dalam jurnal dan pemindahbukuan ke buku besar.",
+                tags: ["Journal", "Ledger", "Recording"],
+                icon: "book",
+                readTime: "8 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            }
+        ],
+        'keuangan': [
+            {
+                id: 'keuangan-1',
+                title: "Analisis Laporan Keuangan untuk Pengambilan Keputusan",
+                date: "22 Desember 2025",
+                excerpt: "Teknik analisis rasio keuangan untuk menilai kinerja dan kesehatan keuangan perusahaan.",
+                tags: ["Analysis", "Financial Ratios", "Decision Making"],
+                icon: "chart-line",
+                readTime: "15 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+            },
+            {
+                id: 'keuangan-2',
+                title: "Cash Flow Management untuk UMKM",
+                date: "19 Desember 2025",
+                excerpt: "Strategi pengelolaan arus kas yang efektif untuk menjaga likuiditas dan kelangsungan usaha UMKM.",
+                tags: ["Cash Flow", "UMKM", "Liquidity"],
+                icon: "money-bill-wave",
+                readTime: "11 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            },
+            {
+                id: 'keuangan-3',
+                title: "Penyusunan Laporan Keuangan Sesuai SAK",
+                date: "17 Desember 2025",
+                excerpt: "Panduan praktis menyusun laporan keuangan sesuai dengan Standar Akuntansi Keuangan yang berlaku.",
+                tags: ["SAK", "Financial Statements", "Compliance"],
+                icon: "file-contract",
+                readTime: "14 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+            }
+        ],
+        'biaya': [
+            {
+                id: 'biaya-1',
+                title: "Akuntansi Biaya untuk Pengendalian Manajemen",
+                date: "21 Desember 2025",
+                excerpt: "Konsep dan aplikasi akuntansi biaya sebagai alat pengendalian dan pengambilan keputusan manajemen.",
+                tags: ["Cost Accounting", "Control", "Management"],
+                icon: "money-bill-wave",
+                readTime: "14 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            },
+            {
+                id: 'biaya-2',
+                title: "Metode Perhitungan Harga Pokok Produksi",
+                date: "19 Desember 2025",
+                excerpt: "Berbagai metode perhitungan harga pokok produksi dalam akuntansi biaya.",
+                tags: ["Costing", "Production Cost", "Methods"],
+                icon: "calculator",
+                readTime: "12 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+            }
+        ],
+        'manajemen': [
+            {
+                id: 'manajemen-1',
+                title: "Budgeting dan Perencanaan Keuangan Strategis",
+                date: "24 Desember 2025",
+                excerpt: "Teknik penyusunan anggaran dan perencanaan keuangan untuk mendukung strategi bisnis jangka panjang.",
+                tags: ["Budgeting", "Planning", "Strategy"],
+                icon: "chart-bar",
+                readTime: "16 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            },
+            {
+                id: 'manajemen-2',
+                title: "Analisis Varians Anggaran vs Aktual",
+                date: "22 Desember 2025",
+                excerpt: "Analisis perbedaan antara anggaran dan realisasi sebagai alat evaluasi kinerja.",
+                tags: ["Variance Analysis", "Budget vs Actual", "Performance"],
+                icon: "chart-pie",
+                readTime: "13 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+            }
+        ],
+        'audit': [
+            {
+                id: 'audit-1',
+                title: "Audit Internal vs Audit External: Perbedaan dan Peran",
+                date: "23 Desember 2025",
+                excerpt: "Memahami perbedaan, tujuan, dan peran audit internal dan external dalam tata kelola perusahaan.",
+                tags: ["Audit", "Internal", "External"],
+                icon: "search-dollar",
+                readTime: "13 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            },
+            {
+                id: 'audit-2',
+                title: "Prosedur Audit atas Laporan Keuangan",
+                date: "21 Desember 2025",
+                excerpt: "Tahapan dan prosedur audit yang dilakukan atas laporan keuangan perusahaan.",
+                tags: ["Audit Procedure", "Financial Audit", "Compliance"],
+                icon: "clipboard-check",
+                readTime: "15 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+            }
+        ],
+        'pajak': [
+            {
+                id: 'pajak-1',
+                title: "Akuntansi Pajak: Rekonsiliasi Fiskal dan Komersial",
+                date: "20 Desember 2025",
+                excerpt: "Panduan lengkap melakukan rekonsiliasi antara laporan keuangan komersial dan fiskal untuk kepentingan perpajakan.",
+                tags: ["Tax", "Reconciliation", "Fiscal"],
+                icon: "receipt",
+                readTime: "14 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            }
+        ],
+        'sistem': [
+            {
+                id: 'sistem-1',
+                title: "Sistem Informasi Akuntansi Modern",
+                date: "18 Desember 2025",
+                excerpt: "Implementasi sistem informasi akuntansi untuk efisiensi dan akurasi pelaporan keuangan.",
+                tags: ["SIA", "System", "Automation"],
+                icon: "cogs",
+                readTime: "12 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            }
+        ],
+        'forensic': [
+            {
+                id: 'forensic-1',
+                title: "Forensic Accounting: Deteksi dan Pencegahan Fraud",
+                date: "26 Desember 2025",
+                excerpt: "Metode dan teknik forensic accounting untuk mendeteksi dan mencegah kecurangan keuangan.",
+                tags: ["Forensic", "Fraud", "Detection"],
+                icon: "fingerprint",
+                readTime: "17 min read",
+                pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+            }
+        ]
+    };
+
+    // Variabel global untuk PDF
+    let pdfDoc = null;
+    let currentPageNum = 1;
+    let pageRendering = false;
+    let pageNumPending = null;
+    let scale = 1.0;
+    let currentZoom = 100;
+
+    // ==================== FUNGSI UTAMA ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMobileMenuBtn = document.getElementById('closeMobileMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+                const icon = this.querySelector('i');
+                if (mobileMenu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+            });
+        }
+        
+        if (closeMobileMenuBtn && mobileMenu) {
+            closeMobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.add('hidden');
+                const menuIcon = mobileMenuBtn.querySelector('i');
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            });
+        }
+        
+        // Back to Top Button
+        const backToTopButton = document.getElementById('backToTop');
+        if (backToTopButton) {
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.classList.add('visible');
+                    backToTopButton.classList.remove('invisible');
+                    backToTopButton.style.opacity = '1';
+                } else {
+                    backToTopButton.classList.remove('visible');
+                    backToTopButton.classList.add('invisible');
+                    backToTopButton.style.opacity = '0';
+                }
+            });
+
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // Load initial category
+        loadInitialCategory();
+        
+        // Event listener untuk Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDocsViewer();
+            }
+        });
+    });
+
+    // Navigation Functions
+    function loadCategory(categoryId, event) {
+        // Update active nav item
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Get the clicked element
+        const clickedElement = event ? event.currentTarget : document.querySelector(`[onclick="loadCategory('${categoryId}')"]`);
+        if (clickedElement) {
+            clickedElement.classList.add('active');
+        }
+
+        // Load articles for the category
+        const articles = getAccountingArticles(categoryId);
+        displayArticlePreviews(categoryId, articles);
+    }
+
+    // Get articles for category
+    function getAccountingArticles(categoryId) {
+        return accountingDocuments[categoryId] || [];
+    }
+
+    // Display article previews
+    function displayArticlePreviews(categoryId, articles) {
+        const categoryContent = document.getElementById('categoryContent');
+        if (!categoryContent) return;
+        
+        if (!articles || articles.length === 0) {
+            categoryContent.innerHTML = `
+                <div class="subcategory-card">
+                    <h2><i class="fas fa-file-alt"></i> ${getCategoryName(categoryId)}</h2>
+                    <div style="text-align: center; padding: 3rem; color: #6b7280;">
+                        <i class="fas fa-file-alt" style="font-size: 3rem; margin-bottom: 1rem; color: #d1d5db;"></i>
+                        <p>Belum ada artikel untuk kategori ini.</p>
+                        <p class="text-sm mt-2">Artikel akan segera tersedia</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        let articlesHTML = '';
+        
+        articles.forEach(article => {
+            const articleIcon = article.icon || 'file-alt';
+            articlesHTML += `
+                <div class="article-preview-card" onclick="openDocsViewer('${article.id}', '${article.title.replace(/'/g, "\\'")}', '${article.pdfUrl}')">
+                    <div class="article-preview-image">
+                        <i class="fas fa-${articleIcon}"></i>
+                    </div>
+                    <div class="article-preview-content">
+                        <h3 class="article-preview-title">${article.title}</h3>
+                        <p class="article-preview-excerpt">${article.excerpt}</p>
+                        <div class="article-tags">
+                            ${article.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <div class="article-preview-meta">
+                            <span class="article-preview-date">
+                                <i class="far fa-calendar"></i> ${article.date}
+                            </span>
+                            <span class="article-preview-read-btn">
+                                Baca Artikel <i class="fas fa-arrow-right ml-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        categoryContent.innerHTML = `
+            <div class="subcategory-card">
+                <h2><i class="fas fa-${getCategoryIcon(categoryId)}"></i> ${getCategoryName(categoryId)}</h2>
+                <div class="articles-grid">
+                    ${articlesHTML}
+                </div>
+            </div>
+        `;
+    }
+
+    // Helper functions
+    function getCategoryName(categoryId) {
+        const names = {
+            'dasar': 'Akuntansi Dasar',
+            'keuangan': 'Akuntansi Keuangan',
+            'biaya': 'Akuntansi Biaya',
+            'manajemen': 'Akuntansi Manajemen',
+            'audit': 'Audit & Assurance',
+            'pajak': 'Akuntansi Pajak',
+            'sistem': 'Sistem Informasi Akuntansi',
+            'forensic': 'Forensic Accounting'
+        };
+        return names[categoryId] || categoryId;
+    }
+
+    function getCategoryIcon(categoryId) {
+        const icons = {
+            'dasar': 'file-invoice-dollar',
+            'keuangan': 'chart-line',
+            'biaya': 'money-bill-wave',
+            'manajemen': 'chart-bar',
+            'audit': 'search-dollar',
+            'pajak': 'receipt',
+            'sistem': 'cogs',
+            'forensic': 'fingerprint'
+        };
+        return icons[categoryId] || 'file-alt';
+    }
+
+    // ==================== FUNGSI DOCS VIEWER ====================
+    function openDocsViewer(articleId, title, pdfUrl) {
+        // Set judul
+        document.getElementById('docsTitle').innerHTML = `
+            <i class="fas fa-file-pdf text-blue-500"></i>
+            <span>${title}</span>
+        `;
+        
+        // Reset zoom
+        currentZoom = 100;
+        updateZoom();
+        
+        // Tampilkan viewer
+        const docsViewer = document.getElementById('docsViewer');
+        docsViewer.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Load PDF
+        loadPDF(pdfUrl);
+    }
+
+    function loadPDF(url) {
+        const container = document.getElementById('pdfCanvasContainer');
+        container.innerHTML = '<div class="pdf-loading"><i class="fas fa-spinner fa-spin"></i><p>Loading document...</p></div>';
+        
+        pdfjsLib.getDocument(url).promise.then(function(pdf) {
+            pdfDoc = pdf;
+            document.getElementById('totalPages').textContent = pdf.numPages;
+            currentPageNum = 1;
+            
+            // Render first page
+            renderPage(currentPageNum);
+        }).catch(function(error) {
+            console.error('Error loading PDF:', error);
+            container.innerHTML = `
+                <div class="pdf-loading">
+                    <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                    <p>Failed to load document</p>
+                    <p class="text-sm">${error.message}</p>
+                </div>
+            `;
+        });
+    }
+
+    function renderPage(num) {
+        pageRendering = true;
+        
+        pdfDoc.getPage(num).then(function(page) {
+            const viewport = page.getViewport({scale: scale});
+            const container = document.getElementById('pdfCanvasContainer');
+            
+            // Clear previous content
+            container.innerHTML = '';
+            
+            // Create canvas for this page
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.className = 'pdf-page';
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            
+            container.appendChild(canvas);
+            
+            // Render PDF page into canvas context
+            const renderContext = {
+                canvasContext: context,
+                viewport: viewport
+            };
+            
+            const renderTask = page.render(renderContext);
+            
+            // Wait for rendering to finish
+            renderTask.promise.then(function() {
+                pageRendering = false;
+                
+                // Update page info
+                document.getElementById('currentPage').textContent = num;
+                
+                // If there's a pending page to render, render it now
+                if (pageNumPending !== null) {
+                    renderPage(pageNumPending);
+                    pageNumPending = null;
+                }
+            });
+        });
+        
+        // Update page info
+        document.getElementById('currentPage').textContent = num;
+    }
+
+    function queueRenderPage(num) {
+        if (pageRendering) {
+            pageNumPending = num;
+        } else {
+            renderPage(num);
+        }
+    }
+
+    function previousPage() {
+        if (currentPageNum <= 1) {
+            return;
+        }
+        currentPageNum--;
+        queueRenderPage(currentPageNum);
+    }
+
+    function nextPage() {
+        if (currentPageNum >= pdfDoc.numPages) {
+            return;
+        }
+        currentPageNum++;
+        queueRenderPage(currentPageNum);
+    }
+
+    function closeDocsViewer() {
+        const docsViewer = document.getElementById('docsViewer');
+        docsViewer.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        
+        // Clear PDF
+        pdfDoc = null;
+        document.getElementById('pdfCanvasContainer').innerHTML = '';
+    }
+
+    function zoomIn() {
+        if (currentZoom < 200) {
+            currentZoom += 10;
+            scale = currentZoom / 100;
+            updateZoom();
+            
+            // Re-render current page with new scale
+            if (pdfDoc) {
+                queueRenderPage(currentPageNum);
+            }
+        }
+    }
+
+    function zoomOut() {
+        if (currentZoom > 50) {
+            currentZoom -= 10;
+            scale = currentZoom / 100;
+            updateZoom();
+            
+            // Re-render current page with new scale
+            if (pdfDoc) {
+                queueRenderPage(currentPageNum);
+            }
+        }
+    }
+
+    function updateZoom() {
+        // Update indicator
+        document.getElementById('zoomLevel').textContent = `${currentZoom}%`;
+    }
+
+    function printDocument() {
+        window.print();
+    }
+
+    // Fungsi untuk memuat kategori awal
+    function loadInitialCategory() {
+        // Load kategori awal (Akuntansi Dasar)
+        const categoryId = 'dasar';
+        const articles = getAccountingArticles(categoryId);
+        displayArticlePreviews(categoryId, articles);
+        
+        // Set active nav item
+        const firstNavItem = document.querySelector('.nav-item.active');
+        if (firstNavItem) {
+            firstNavItem.classList.add('active');
+        }
+    }
+
+    // Fungsi untuk menangani klik pada artikel
+    function handleArticleClick(articleId, pdfUrl) {
+        const article = findArticleById(articleId);
+        if (article) {
+            openDocsViewer(articleId, article.title, pdfUrl);
+        }
+    }
+
+    function findArticleById(articleId) {
+        // Cari artikel di semua kategori
+        for (const category in accountingDocuments) {
+            const articles = accountingDocuments[category];
+            const found = articles.find(article => article.id === articleId);
+            if (found) return found;
+        }
+        return null;
+    }
+</script>
+</body>
+</html>

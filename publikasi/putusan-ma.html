@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Putusan Mahkamah Agung - EC Consulting</title>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf_viewer.min.css">
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-up': 'fadeUp 0.6s ease-out',
+                        'slide-right': 'slideRight 0.3s ease-out',
+                        'pulse-ring': 'pulseRing 2s infinite',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideRight: {
+                            '0%': { opacity: '0', transform: 'translateX(-20px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        pulseRing: {
+                            '0%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.4)' },
+                            '70%': { boxShadow: '0 0 0 10px rgba(245, 158, 11, 0)' },
+                            '100%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============ DOCS VIEWER ============ */
+        .docs-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .docs-viewer.active {
+            display: flex;
+        }
+
+        .docs-toolbar {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .docs-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .docs-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .docs-toolbar-btn {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .docs-toolbar-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .docs-toolbar-btn.primary {
+            background: #d97706;
+            color: white;
+            border-color: #b45309;
+        }
+
+        .docs-toolbar-btn.primary:hover {
+            background: #b45309;
+        }
+
+        .docs-toolbar-icon-btn {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        .docs-toolbar-icon-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .docs-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .docs-container {
+            flex: 1;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            justify-content: center;
+        }
+
+        .pdf-viewer {
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pdf-canvas-container {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .pdf-page {
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+
+        .pdf-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6b7280;
+        }
+
+        .pdf-loading i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        .pdf-controls {
+            background: white;
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-info {
+            font-size: 0.875rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* Print styles */
+        @media print {
+            .docs-viewer {
+                position: static;
+                display: block;
+                animation: none;
+            }
+            
+            .docs-toolbar,
+            .pdf-controls {
+                display: none;
+            }
+            
+            .docs-container {
+                overflow: visible;
+                background: white;
+            }
+            
+            .pdf-canvas-container {
+                padding: 0;
+            }
+            
+            .pdf-page {
+                box-shadow: none;
+                margin: 0;
+            }
+        }
+
+        /* ============ GLOBAL STYLES ============ */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .floating-shape {
+            position: absolute;
+            background: linear-gradient(135deg, #f59e0b22 0%, #d9770622 100%);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            z-index: 0;
+        }
+
+        /* ============ NAVBAR ============ */
+        nav {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .logo-text h1 {
+            color: #090a10;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #3b82f6;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .nav-link {
+            color: #4b5563;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #1e40af;
+            background-color: #eff6ff;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            min-width: 280px;
+            z-index: 100;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        /* ============ HEADER SECTION ============ */
+        .subcategory-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            padding: 4rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            color: white;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-icon.supreme {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(217, 119, 6, 0.3) 100%);
+        }
+
+        .subcategory-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .subcategory-header p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar-nav {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #fef3c7;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.5rem 0.75rem;
+            color: #6b7280;
+            text-decoration: none;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .nav-item.active {
+            background-color: #fef3c7;
+            color: #d97706;
+            border-left-color: #d97706;
+            font-weight: 600;
+        }
+
+        /* ============ CONTENT AREA ============ */
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .subcategory-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+            border-top: 4px solid #d97706;
+        }
+
+        .subcategory-card h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #d97706;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #fef3c7;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ============ ARTICLES GRID ============ */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .article-preview-card {
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .article-preview-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: #d97706;
+        }
+
+        .article-preview-image {
+            height: 150px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .article-preview-image i {
+            font-size: 3rem;
+            color: rgba(217, 119, 6, 0.2);
+        }
+
+        .article-preview-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 150px);
+        }
+
+        .article-preview-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .article-preview-case {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .article-preview-excerpt {
+            color: #6b7280;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+            flex-grow: 1;
+        }
+
+        .article-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tag {
+            padding: 0.125rem 0.5rem;
+            background: #fef3c7;
+            color: #d97706;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #fde68a;
+        }
+
+        .article-preview-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .article-preview-date {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .article-preview-read-btn {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .article-preview-read-btn:hover {
+            background: #d97706;
+            color: white;
+        }
+
+        /* ============ UTILITIES ============ */
+        .mobile-menu-content {
+            background: white;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .mobile-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #4b5563;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .header-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+
+            .subcategory-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .subcategory-header p {
+                font-size: 1rem;
+            }
+
+            .sidebar-nav {
+                position: static;
+            }
+            
+            .docs-toolbar {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 overflow-x-hidden relative">
+
+<!-- Animated Background Elements -->
+<div class="floating-shape w-96 h-96 -top-40 -left-40 animate-float" style="animation-delay: 0s;"></div>
+<div class="floating-shape w-80 h-80 top-1/4 -right-20 animate-float" style="animation-delay: 1s;"></div>
+
+<!-- NAVBAR -->
+<nav class="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
+    <div class="max-w-7xl mx-auto navbar-container">
+        <div class="flex justify-between items-center px-6 py-4">
+            <!-- Logo -->
+            <a href="index.html" class="flex items-center space-x-4 logo-container group">
+                <div class="p-2 rounded-xl shadow-md border border-gray-200">
+                    <div class="h-16 w-16 bg-white rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+                       <img src="Logo.png" alt="EC Consulting Logo" class="logo-img">
+                    </div>
+                </div>
+                <div class="logo-text">
+                    <h1 class="text-xl font-bold text-primary">EC CONSULTING</h1>
+                    <p class="text-sm text-accent font-medium">Accountant, Tax Consultant & Tax Attorney</p>
+                    <p class="text-xs text-gray-600">会计员，税务顾问&税务律师</p>
+                </div>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-2">
+                <a href="../index.html" class="nav-link px-5 py-3 rounded-lg font-medium">Home</a>
+                <a href="../index.html#about" class="nav-link px-5 py-3 rounded-lg font-medium">About</a>
+                <a href="../services.html" class="nav-link px-5 py-3 rounded-lg font-medium">Services</a>
+                
+                <!-- ARTIKEL Dropdown -->
+                <div class="relative group dropdown">
+                    <button class="nav-link px-5 py-3 rounded-lg font-medium flex items-center space-x-2">
+                        <i class="fas fa-newspaper"></i>
+                        <span>Artikel</span>
+                        <i class="fas fa-chevron-down text-xs ml-1 transition-transform group-hover:rotate-180"></i>
+                    </button>
+                    <div class="absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 dropdown-menu z-50">
+                        <div class="p-4">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-newspaper text-accent"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-primary">Artikel & Analisis</h3>
+                                    <p class="text-sm text-text-light">Terbaru dari tim ahli</p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <a href="Artikel.html" class="flex flex-col items-center p-4 hover:bg-blue-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-book text-accent text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Semua Artikel</span>
+                                </a>
+                                
+                                <a href="accounting.html" class="flex flex-col items-center p-4 hover:bg-blue-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-calculator text-accent text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Akuntansi</span>
+                                </a>
+                                
+                                <a href="tax.html" class="flex flex-col items-center p-4 hover:bg-green-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-percent text-green-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Pajak</span>
+                                </a>
+                            </div>
+                            
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <a href="Artikel.html" class="flex items-center justify-center w-full py-2 bg-accent text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+                                    <i class="fas fa-eye mr-2"></i>
+                                    Lihat Semua Artikel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- RESUME Dropdown -->
+                <div class="relative group dropdown">
+                    <button class="nav-link px-5 py-3 rounded-lg font-medium flex items-center space-x-2">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Resume</span>
+                        <i class="fas fa-chevron-down text-xs ml-1 transition-transform group-hover:rotate-180"></i>
+                    </button>
+                    <div class="absolute left-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 dropdown-menu z-50">
+                        <div class="p-4">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-file-alt text-red-600"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-primary">Putusan & Uji Materi</h3>
+                                    <p class="text-sm text-text-light">Analisis hukum mendalam</p>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <a href="resume.html" class="flex flex-col items-center p-4 hover:bg-red-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-folder text-red-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Semua Resume</span>
+                                </a>
+                                
+                                <a href="resume-putusan-pajak.html" class="flex flex-col items-center p-4 hover:bg-red-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-100 to-red-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-gavel text-red-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Resume Putusan</span>
+                                </a>
+                                
+                                <a href="putusan-ma.html" class="flex flex-col items-center p-4 hover:bg-orange-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-balance-scale text-orange-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Putusan MA</span>
+                                </a>
+                                
+                                <a href="uji-materi-ma.html" class="flex flex-col items-center p-4 hover:bg-purple-50 rounded-lg transition-colors border border-gray-100">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center mb-3">
+                                        <i class="fas fa-landmark text-purple-600 text-lg"></i>
+                                    </div>
+                                    <span class="font-medium text-primary text-center">Uji Materi</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="../index.html#contact" class="nav-link px-5 py-3 rounded-lg font-medium">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuBtn" class="md:hidden text-primary text-2xl mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="md:hidden fixed inset-0 bg-white z-50 hidden">
+        <div class="mobile-menu-content">
+            <div class="flex justify-between items-center p-6 border-b border-border-color">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-accent p-2 rounded-lg">
+                        <img src="Logo.png" alt="EC Consulting Logo" class="h-8 w-auto">
+                    </div>
+                    <h2 class="font-bold text-primary">EC CONSULTING</h2>
+                </div>
+                <button id="closeMobileMenu" class="text-primary text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y=4">
+                <a href="../index.html" class="mobile-menu-item font-medium">
+                    <span>Home</span>
+                    <i class="fas fa-chevron-right text-text-light"></i>
+                </a>
+                <a href="../index.html#about" class="mobile-menu-item font-medium">
+                    <span>About</span>
+                    <i class="fas fa-chevron-right text-text-light"></i>
+                </a>
+                <a href="../services.html" class="mobile-menu-item font-medium">
+                    <span>Services</span>
+                    <i class="fas fa-chevron-right text-text-light"></i>
+                </a>
+                
+                <!-- Artikel Section -->
+                <div class="pt-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-newspaper text-accent text-sm"></i>
+                        </div>
+                        <h3 class="font-bold text-primary">Artikel</h3>
+                    </div>
+                    <div class="space-y-2 ml-4">
+                        <a href="artikel.html" class="flex items-center justify-between p-3 hover:bg-blue-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-book text-accent mr-3"></i>
+                                <span class="text-primary">Semua Artikel</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                        <a href="accounting.html" class="flex items-center justify-between p-3 hover:bg-blue-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-calculator text-accent mr-3"></i>
+                                <span class="text-primary">Akuntansi</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                        <a href="tax.html" class="flex items-center justify-between p-3 hover:bg-green-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-percent text-green-600 mr-3"></i>
+                                <span class="text-primary">Pajak</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Resume Section -->
+                <div class="pt-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-file-alt text-red-600 text-sm"></i>
+                        </div>
+                        <h3 class="font-bold text-primary">Resume</h3>
+                    </div>
+                    <div class="space-y-2 ml-4">
+                        <a href="resume.html" class="flex items-center justify-between p-3 hover:bg-red-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-folder text-red-600 mr-3"></i>
+                                <span class="text-primary">Semua Resume</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                        <a href="resume-putusan-pajak.html" class="flex items-center justify-between p-3 hover:bg-red-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-gavel text-red-600 mr-3"></i>
+                                <span class="text-primary">Resume Putusan</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                        <a href="putusan-ma.html" class="flex items-center justify-between p-3 hover:bg-orange-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-balance-scale text-orange-600 mr-3"></i>
+                                <span class="text-primary">Putusan MA</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                        <a href="uji-materi-ma.html" class="flex items-center justify-between p-3 hover:bg-purple-50 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-landmark text-purple-600 mr-3"></i>
+                                <span class="text-primary">Uji Materi</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-text-light"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <a href="index.html#contact" class="mobile-menu-item font-medium mt-8">
+                    <span>Contact</span>
+                    <i class="fas fa-chevron-right text-text-light"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HEADER SECTION -->
+<section class="subcategory-header">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        <div class="header-content">
+            <div class="header-icon supreme">
+                <i class="fas fa-landmark"></i>
+            </div>
+            <div>
+                <h1><i class="fas fa-landmark"></i> Putusan Mahkamah Agung</h1>
+                <p>Peninjauan Kembali (PK) dan putusan-putusan penting dari Mahkamah Agung RI</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="max-w-7xl mx-auto px-4 md:px-8 py-8">
+    <div class="main-content">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <h3>KUP</h3>
+                <div class="nav-items">
+                    <a class="nav-item active" onclick="loadCategory('ma-kup')">
+                        <i class="fas fa-book"></i> Ketentuan Umum Perpajakan
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <h3>PPh Final</h3>
+                <div class="nav-items">
+                    <a class="nav-item" onclick="loadCategory('ma-pph15')">
+                        <i class="fas fa-money-bill-wave"></i> PPh 15 Final
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph19')">
+                        <i class="fas fa-ship"></i> PPh 19 Final
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph21-final')">
+                        <i class="fas fa-user-tie"></i> PPh 21 Final
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph4-2-umkm')">
+                        <i class="fas fa-store"></i> PPh 4(2) Final UMKM
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph4-2-sewa')">
+                        <i class="fas fa-home"></i> PPh 4(2) Sewa TB
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph4-2-migas')">
+                        <i class="fas fa-gas-pump"></i> PPh 4(2) Migas
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <h3>PPh Non-Final</h3>
+                <div class="nav-items">
+                    <a class="nav-item" onclick="loadCategory('ma-pph21')">
+                        <i class="fas fa-user-tie"></i> PPh 21
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph22')">
+                        <i class="fas fa-file-contract"></i> PPh 22
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph23')">
+                        <i class="fas fa-file-contract"></i> PPh 23
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph24')">
+                        <i class="fas fa-percent"></i> PPh 24
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph25')">
+                        <i class="fas fa-calculator"></i> PPh 25
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph26')">
+                        <i class="fas fa-exchange-alt"></i> PPh 26
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph25-29-badan')">
+                        <i class="fas fa-building"></i> PPh 25/29 Badan
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pph25-29-op')">
+                        <i class="fas fa-user"></i> PPh 25/29 OP
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <h3>PPN & Lainnya</h3>
+                <div class="nav-items">
+                    <a class="nav-item" onclick="loadCategory('ma-ppn-badan')">
+                        <i class="fas fa-receipt"></i> PPN - Badan
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-ppn-op')">
+                        <i class="fas fa-receipt"></i> PPN - OP
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-pajak-daerah')">
+                        <i class="fas fa-landmark"></i> Pajak Daerah
+                    </a>
+                    <a class="nav-item" onclick="loadCategory('ma-transfer-pricing')">
+                        <i class="fas fa-exchange-alt"></i> Transfer Pricing
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div id="categoryContent">
+                <!-- Content akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- DOCS VIEWER -->
+<div id="docsViewer" class="docs-viewer">
+    <div class="docs-toolbar">
+        <div class="docs-toolbar-left">
+            <button class="docs-toolbar-btn" onclick="closeDocsViewer()">
+                <i class="fas fa-arrow-left"></i>
+                Kembali ke Daftar
+            </button>
+            <div class="flex items-center gap-2">
+                <button class="docs-toolbar-icon-btn" title="Zoom In" onclick="zoomIn()">
+                    <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="docs-toolbar-icon-btn" title="Zoom Out" onclick="zoomOut()">
+                    <i class="fas fa-search-minus"></i>
+                </button>
+                <span id="zoomLevel" class="text-sm text-gray-600">100%</span>
+            </div>
+        </div>
+        
+        <div class="docs-toolbar-right">
+            <button class="docs-toolbar-icon-btn" title="Print" onclick="printDocument()">
+                <i class="fas fa-print"></i>
+            </button>
+            <button class="docs-toolbar-btn primary" onclick="printDocument()">
+                <i class="fas fa-print"></i>
+                Cetak Dokumen
+            </button>
+        </div>
+    </div>
+    
+    <div class="docs-title" id="docsTitle">
+        <i class="fas fa-file-pdf text-orange-500"></i>
+        <span>Loading document...</span>
+    </div>
+    
+    <div class="docs-container">
+        <div class="pdf-viewer">
+            <div id="pdfCanvasContainer" class="pdf-canvas-container">
+                <div class="pdf-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading document...</p>
+                </div>
+            </div>
+            <div class="pdf-controls">
+                <button class="docs-toolbar-icon-btn" onclick="previousPage()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span class="page-info">
+                    Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                </span>
+                <button class="docs-toolbar-icon-btn" onclick="nextPage()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-gray-300 py-12 border-t border-gray-800">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="grid md:grid-cols-4 gap-8 mb-8">
+            <!-- Brand -->
+            <div>
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="bg-blue-50 p-2 rounded-lg">
+                        <img src="../Logo.png" alt="Logo" class="h-10 w-auto object-contain">
+                    </div>
+                    <h3 class="text-xl font-bold text-white">EC CONSULTING</h3>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">Professional accounting and tax solutions for sustainable business growth</p>
+                <div class="flex space-x-2">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-award text-white text-sm"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-sm"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                        <i class="fas fa-certificate text-white text-sm"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services -->
+            <div>
+                <h4 class="font-semibold text-white mb-4 text-lg">Services</h4>
+                <ul class="space-y-3">
+                    <li><a href="../services.html#accounting" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Accounting Services</a></li>
+                    <li><a href="../services.html#tax" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-green-500 mr-2 text-xs"></i>Tax Planning & Compliance</a></li>
+                    <li><a href="../services.html#litigation" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-purple-500 mr-2 text-xs"></i>Litigation Support</a></li>
+                    <li><a href="../services.html#judicial-review" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-red-500 mr-2 text-xs"></i>Judicial Review</a></li>
+                </ul>
+            </div>
+
+            <!-- Company -->
+            <div>
+                <h4 class="font-semibold text-white mb-4 text-lg">Company</h4>
+                <ul class="space-y-3">
+                    <li><a href="../index.html#about" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>About Us</a></li>
+                    <li><a href="../services.html" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Our Services</a></li>
+                    <li><a href="../index.html#contact" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Contact Us</a></li>
+                    <li><a href="../index.html#vision-mission" class="hover:text-blue-400 transition-all flex items-center"><i class="fas fa-chevron-right text-blue-500 mr-2 text-xs"></i>Vision & Mission</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div>
+                <h4 class="font-semibold text-white mb-4 text-lg">Stay Updated</h4>
+                <p class="text-sm text-gray-400 mb-4">Subscribe to our newsletter for the latest insights</p>
+                <div class="flex">
+                    <input type="email" class="bg-gray-800 text-white p-3 rounded-l-lg w-full focus:outline-none" placeholder="Your email" />
+                    <button class="bg-blue-600 text-white p-3 rounded-r-lg hover:opacity-90 transition-all">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-800 pt-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm text-gray-400">&copy; 2025 EC Consulting. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-all text-sm">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-all text-sm">Terms of Service</a>
+                    <a href="#" class="text-gray-400 hover:text-blue-400 transition-all text-sm">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Back to Top Button -->
+<button id="backToTop" class="fixed bottom-8 right-8 gradient-bg text-white p-3 rounded-full shadow-2xl z-40 hover:scale-110 transition-all transform opacity-0 invisible">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- JavaScript -->
+<script>
+    // Set up PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    
+    // ==================== DATA DOKUMEN PDF ====================
+    const pdfDocuments = {
+        'ma-kup': [
+            {
+                id: 'ma-kup-1',
+                title: "Peninjauan Kembali: Batas Waktu Pemeriksaan Pajak",
+                caseNumber: "No. 001 PK/Pid.Sus/2024",
+                court: "Mahkamah Agung RI",
+                date: "15 Februari 2024",
+                excerpt: "Putusan Peninjauan Kembali mengenai batas waktu pemeriksaan pajak dan akibat hukumnya.",
+                tags: ["KUP", "PK", "Pemeriksaan"],
+                pdfUrl: "../pdf/putusan/PK-001-Batas-Waktu-Pemeriksaan.pdf"
+            }
+        ],
+        'ma-pph21': [
+            {
+                id: 'ma-pph21-1',
+                title: "Pemotongan PPh 21 untuk Penghasilan Tidak Tetap",
+                caseNumber: "No. 003 PK/Pid.Sus/2024",
+                court: "Mahkamah Agung RI",
+                date: "10 April 2024",
+                excerpt: "Putusan mengenai mekanisme pemotongan PPh 21 atas penghasilan tidak tetap.",
+                tags: ["PPh 21", "PK", "Pemotongan"],
+                pdfUrl: "../pdf/putusan/PK-003-PPh21-Penghasilan-Tidak-Tetap.pdf"
+            }
+        ],
+        'ma-pph4-2-umkm': [
+            {
+                id: 'ma-pph4-2-umkm-1',
+                title: "Peninjauan Kembali: Tarif Final UMKM",
+                caseNumber: "No. 005 PK/Pid.Sus/2024",
+                court: "Mahkamah Agung RI",
+                date: "5 Mei 2024",
+                excerpt: "Putusan PK mengenai penerapan tarif PPh Final UMKM berdasarkan omzet.",
+                tags: ["PPh 4(2)", "UMKM", "PK", "Tarif"],
+                pdfUrl: "../pdf/putusan/PK-005-PPh-Final-UMKM.pdf"
+            }
+        ]
+    };
+
+    // Variabel global untuk PDF
+    let pdfDoc = null;
+    let currentPageNum = 1;
+    let pageRendering = false;
+    let pageNumPending = null;
+    let scale = 1.0;
+    let currentZoom = 100;
+
+    // ==================== FUNGSI UTAMA ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMobileMenuBtn = document.getElementById('closeMobileMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+                const icon = this.querySelector('i');
+                if (mobileMenu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+            });
+        }
+        
+        if (closeMobileMenuBtn && mobileMenu) {
+            closeMobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.add('hidden');
+                const menuIcon = mobileMenuBtn.querySelector('i');
+                menuIcon.classList.remove('fa-times');
+                menuIcon.classList.add('fa-bars');
+            });
+        }
+        
+        // Back to Top Button
+        const backToTopButton = document.getElementById('backToTop');
+        if (backToTopButton) {
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.classList.add('visible');
+                    backToTopButton.classList.remove('invisible');
+                    backToTopButton.style.opacity = '1';
+                } else {
+                    backToTopButton.classList.remove('visible');
+                    backToTopButton.classList.add('invisible');
+                    backToTopButton.style.opacity = '0';
+                }
+            });
+
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // Load initial category
+        loadInitialCategory();
+        
+        // Event listener untuk Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDocsViewer();
+            }
+        });
+    });
+
+    // Navigation Functions
+    function loadCategory(categoryId, event) {
+        // Update active nav item
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Get the clicked element
+        const clickedElement = event ? event.currentTarget : document.querySelector(`[onclick="loadCategory('${categoryId}')"]`);
+        if (clickedElement) {
+            clickedElement.classList.add('active');
+        }
+
+        // Load articles for the category
+        const articles = getMADecisions(categoryId);
+        displayArticlePreviews(categoryId, articles);
+    }
+
+    // Get articles for category
+    function getMADecisions(categoryId) {
+        return pdfDocuments[categoryId] || getSampleMADecisions(categoryId);
+    }
+
+    // Display article previews
+    function displayArticlePreviews(categoryId, articles) {
+        const categoryContent = document.getElementById('categoryContent');
+        if (!categoryContent) return;
+        
+        if (!articles || articles.length === 0) {
+            categoryContent.innerHTML = `
+                <div class="subcategory-card">
+                    <h2><i class="fas fa-gavel"></i> ${getCategoryName(categoryId)} <span class="tag" style="background: #d97706; color: white;">PK</span></h2>
+                    <div style="text-align: center; padding: 3rem; color: #6b7280;">
+                        <i class="fas fa-gavel" style="font-size: 3rem; margin-bottom: 1rem; color: #d1d5db;"></i>
+                        <p>Belum ada putusan MA untuk kategori ini.</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        let articlesHTML = '';
+        
+        articles.forEach(article => {
+            const articleIcon = 'gavel';
+            articlesHTML += `
+                <div class="article-preview-card" onclick="openDocsViewer('${article.id}', '${article.title.replace(/'/g, "\\'")}', '${article.caseNumber.replace(/'/g, "\\'")}', '${article.pdfUrl}')">
+                    <div class="article-preview-image">
+                        <i class="fas fa-${articleIcon}"></i>
+                    </div>
+                    <div class="article-preview-content">
+                        <h3 class="article-preview-title">${article.title}</h3>
+                        <div class="article-preview-case">${article.caseNumber}</div>
+                        <p class="article-preview-excerpt">${article.excerpt}</p>
+                        <div class="article-tags">
+                            ${article.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            <span class="tag" style="background: #d97706; color: white;">PK</span>
+                        </div>
+                        <div class="article-preview-meta">
+                            <span class="article-preview-date">
+                                <i class="far fa-calendar"></i> ${article.date}
+                            </span>
+                            <span class="article-preview-read-btn">
+                                Baca Putusan <i class="fas fa-arrow-right ml-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        categoryContent.innerHTML = `
+            <div class="subcategory-card">
+                <h2><i class="fas fa-${getCategoryIcon(categoryId)}"></i> ${getCategoryName(categoryId)} <span class="tag" style="background: #d97706; color: white;">PK</span></h2>
+                <div class="articles-grid">
+                    ${articlesHTML}
+                </div>
+            </div>
+        `;
+    }
+
+    // Helper functions
+    function getCategoryName(categoryId) {
+        const names = {
+            'ma-kup': 'Ketentuan Umum Perpajakan (KUP)',
+            'ma-pph15': 'PPh 15 Final',
+            'ma-pph19': 'PPh 19 Final',
+            'ma-pph21': 'PPh 21',
+            'ma-pph21-final': 'PPh 21 Final',
+            'ma-pph22': 'PPh 22',
+            'ma-pph23': 'PPh 23',
+            'ma-pph24': 'PPh 24',
+            'ma-pph25': 'PPh 25',
+            'ma-pph26': 'PPh 26',
+            'ma-pph25-29-badan': 'PPh 25/29 Badan',
+            'ma-pph25-29-op': 'PPh 25/29 OP',
+            'ma-pph4-2-umkm': 'PPh 4(2) Final UMKM',
+            'ma-pph4-2-sewa': 'PPh 4(2) Sewa TB',
+            'ma-pph4-2-migas': 'PPh 4(2) Migas',
+            'ma-ppn-badan': 'PPN - Badan',
+            'ma-ppn-op': 'PPN - OP',
+            'ma-pajak-daerah': 'Pajak Daerah',
+            'ma-transfer-pricing': 'Transfer Pricing'
+        };
+        return names[categoryId] || categoryId;
+    }
+
+    function getCategoryIcon(categoryId) {
+        const icons = {
+            'ma-kup': 'book',
+            'ma-pph15': 'money-bill-wave',
+            'ma-pph19': 'ship',
+            'ma-pph21': 'user-tie',
+            'ma-pph21-final': 'user-tie',
+            'ma-pph22': 'file-contract',
+            'ma-pph23': 'file-contract',
+            'ma-pph24': 'percent',
+            'ma-pph25': 'calculator',
+            'ma-pph26': 'exchange-alt',
+            'ma-pph25-29-badan': 'building',
+            'ma-pph25-29-op': 'user',
+            'ma-pph4-2-umkm': 'store',
+            'ma-pph4-2-sewa': 'home',
+            'ma-pph4-2-migas': 'gas-pump',
+            'ma-ppn-badan': 'receipt',
+            'ma-ppn-op': 'receipt',
+            'ma-pajak-daerah': 'landmark',
+            'ma-transfer-pricing': 'exchange-alt'
+        };
+        return icons[categoryId] || 'gavel';
+    }
+
+    // ==================== FUNGSI DOCS VIEWER ====================
+    function openDocsViewer(articleId, title, caseNumber, pdfUrl) {
+        // Set judul
+        document.getElementById('docsTitle').innerHTML = `
+            <i class="fas fa-file-pdf text-orange-500"></i>
+            <span>${title} - ${caseNumber}</span>
+        `;
+        
+        // Reset zoom
+        currentZoom = 100;
+        updateZoom();
+        
+        // Tampilkan viewer
+        const docsViewer = document.getElementById('docsViewer');
+        docsViewer.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Load PDF
+        loadPDF(pdfUrl);
+    }
+
+    function loadPDF(url) {
+        const container = document.getElementById('pdfCanvasContainer');
+        container.innerHTML = '<div class="pdf-loading"><i class="fas fa-spinner fa-spin"></i><p>Loading document...</p></div>';
+        
+        pdfjsLib.getDocument(url).promise.then(function(pdf) {
+            pdfDoc = pdf;
+            document.getElementById('totalPages').textContent = pdf.numPages;
+            currentPageNum = 1;
+            
+            // Render first page
+            renderPage(currentPageNum);
+        }).catch(function(error) {
+            console.error('Error loading PDF:', error);
+            container.innerHTML = `
+                <div class="pdf-loading">
+                    <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i>
+                    <p>Failed to load document</p>
+                    <p class="text-sm">${error.message}</p>
+                </div>
+            `;
+        });
+    }
+
+    function renderPage(num) {
+        pageRendering = true;
+        
+        pdfDoc.getPage(num).then(function(page) {
+            const viewport = page.getViewport({scale: scale});
+            const container = document.getElementById('pdfCanvasContainer');
+            
+            // Clear previous content
+            container.innerHTML = '';
+            
+            // Create canvas for this page
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.className = 'pdf-page';
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            
+            container.appendChild(canvas);
+            
+            // Render PDF page into canvas context
+            const renderContext = {
+                canvasContext: context,
+                viewport: viewport
+            };
+            
+            const renderTask = page.render(renderContext);
+            
+            // Wait for rendering to finish
+            renderTask.promise.then(function() {
+                pageRendering = false;
+                
+                // Update page info
+                document.getElementById('currentPage').textContent = num;
+                
+                // If there's a pending page to render, render it now
+                if (pageNumPending !== null) {
+                    renderPage(pageNumPending);
+                    pageNumPending = null;
+                }
+            });
+        });
+        
+        // Update page info
+        document.getElementById('currentPage').textContent = num;
+    }
+
+    function queueRenderPage(num) {
+        if (pageRendering) {
+            pageNumPending = num;
+        } else {
+            renderPage(num);
+        }
+    }
+
+    function previousPage() {
+        if (currentPageNum <= 1) {
+            return;
+        }
+        currentPageNum--;
+        queueRenderPage(currentPageNum);
+    }
+
+    function nextPage() {
+        if (currentPageNum >= pdfDoc.numPages) {
+            return;
+        }
+        currentPageNum++;
+        queueRenderPage(currentPageNum);
+    }
+
+    function closeDocsViewer() {
+        const docsViewer = document.getElementById('docsViewer');
+        docsViewer.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        
+        // Clear PDF
+        pdfDoc = null;
+        document.getElementById('pdfCanvasContainer').innerHTML = '';
+    }
+
+    function zoomIn() {
+        if (currentZoom < 200) {
+            currentZoom += 10;
+            scale = currentZoom / 100;
+            updateZoom();
+            
+            // Re-render current page with new scale
+            if (pdfDoc) {
+                queueRenderPage(currentPageNum);
+            }
+        }
+    }
+
+    function zoomOut() {
+        if (currentZoom > 50) {
+            currentZoom -= 10;
+            scale = currentZoom / 100;
+            updateZoom();
+            
+            // Re-render current page with new scale
+            if (pdfDoc) {
+                queueRenderPage(currentPageNum);
+            }
+        }
+    }
+
+    function updateZoom() {
+        // Update indicator
+        document.getElementById('zoomLevel').textContent = `${currentZoom}%`;
+    }
+
+    function printDocument() {
+        window.print();
+    }
+
+    // ==================== DATA SAMPLE JIKA TIDAK ADA PDF ====================
+    function getSampleMADecisions(categoryId) {
+        const sampleData = {
+            'ma-kup': [
+                {
+                    id: 'ma-kup-1',
+                    title: "Peninjauan Kembali: Batas Waktu Pemeriksaan Pajak",
+                    caseNumber: "No. 001 PK/Pid.Sus/2024",
+                    court: "Mahkamah Agung RI",
+                    date: "15 Februari 2024",
+                    excerpt: "Putusan Peninjauan Kembali mengenai batas waktu pemeriksaan pajak dan akibat hukumnya.",
+                    tags: ["KUP", "PK", "Pemeriksaan"],
+                    pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+                },
+                {
+                    id: 'ma-kup-2',
+                    title: "Kewajiban Perpanjangan SPT Tahunan",
+                    caseNumber: "No. 002 PK/Pid.Sus/2024",
+                    court: "Mahkamah Agung RI",
+                    date: "20 Maret 2024",
+                    excerpt: "Putusan mengenai kewajiban perpanjangan penyampaian SPT Tahunan dan konsekuensinya.",
+                    tags: ["KUP", "PK", "SPT"],
+                    pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+                }
+            ],
+            'ma-pph21': [
+                {
+                    id: 'ma-pph21-1',
+                    title: "Pemotongan PPh 21 untuk Penghasilan Tidak Tetap",
+                    caseNumber: "No. 003 PK/Pid.Sus/2024",
+                    court: "Mahkamah Agung RI",
+                    date: "10 April 2024",
+                    excerpt: "Putusan mengenai mekanisme pemotongan PPh 21 atas penghasilan tidak tetap.",
+                    tags: ["PPh 21", "PK", "Pemotongan"],
+                    pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+                }
+            ],
+            'ma-pph4-2-umkm': [
+                {
+                    id: 'ma-pph4-2-umkm-1',
+                    title: "Peninjauan Kembali: Tarif Final UMKM",
+                    caseNumber: "No. 005 PK/Pid.Sus/2024",
+                    court: "Mahkamah Agung RI",
+                    date: "5 Mei 2024",
+                    excerpt: "Putusan PK mengenai penerapan tarif PPh Final UMKM berdasarkan omzet.",
+                    tags: ["PPh 4(2)", "UMKM", "PK", "Tarif"],
+                    pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf"
+                }
+            ]
+        };
+
+        // Return articles for the requested category, or sample articles if category not found
+        if (sampleData[categoryId]) {
+            return sampleData[categoryId];
+        } else {
+            // Return sample articles for any category
+            return [
+                {
+                    id: 'sample-1',
+                    title: "Putusan Contoh untuk Kategori " + getCategoryName(categoryId),
+                    caseNumber: "No. 999 PK/Pid.Sus/2024",
+                    court: "Mahkamah Agung RI",
+                    date: "1 Januari 2025",
+                    excerpt: "Ini adalah contoh putusan untuk kategori " + getCategoryName(categoryId) + ". Konten aktual akan dimuat dari database atau API.",
+                    tags: ["Contoh", getCategoryName(categoryId), "PK"],
+                    pdfUrl: "https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf"
+                }
+            ];
+        }
+    }
+
+    // ==================== INITIALIZE ====================
+    function loadInitialCategory() {
+        // Load initial category
+        const categoryId = 'ma-kup';
+        const articles = getMADecisions(categoryId);
+        displayArticlePreviews(categoryId, articles);
+        
+        // Set active nav item
+        const firstNavItem = document.querySelector('.nav-item');
+        if (firstNavItem) {
+            firstNavItem.classList.add('active');
+        }
+    }
+</script>
+</body>
+</html>

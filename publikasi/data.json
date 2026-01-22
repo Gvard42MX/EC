@@ -1,0 +1,69 @@
+{
+  "last_updated": "2025-12-20",
+  "articles": [
+    {
+      "id": "acc-001",
+      "title": "Penerapan PSAK 71: Instrumen Keuangan",
+      "mainCategory": "Akuntansi",
+      "subcategory": "Akuntansi Umum",
+      "category": "PSAK Terbaru",
+      "date": "2025-02-15",
+      "author": "Dr. Bambang Setiawan",
+      "excerpt": "Panduan lengkap penerapan PSAK 71 tentang pengakuan dan pengukuran instrumen keuangan.",
+      "content": "<h2>Pendahuluan</h2><p>PSAK 71 menggantikan PSAK 55 tentang instrumen keuangan...</p>"
+    },
+    {
+      "id": "acc-002",
+      "title": "Rekonsiliasi Fiskal untuk Perusahaan Manufaktur",
+      "mainCategory": "Akuntansi",
+      "subcategory": "Akuntansi Pajak",
+      "category": "Rekonsiliasi",
+      "date": "2025-02-10",
+      "author": "Maya Sari, M.Ak.",
+      "excerpt": "Langkah-langkah rekonsiliasi fiskal dengan studi kasus perusahaan manufaktur.",
+      "content": "<h2>Perbedaan Laba Komersial vs Fiskal</h2><p>Perbedaan permanen dan temporer dalam rekonsiliasi fiskal...</p>"
+    },
+    {
+      "id": "tax-001",
+      "title": "Perubahan Tarif PPN 11%: Implikasi dan Strategi",
+      "mainCategory": "Pajak",
+      "subcategory": "PPN",
+      "category": "Tarif PPN",
+      "date": "2025-02-18",
+      "author": "Tim Perpajakan EC",
+      "excerpt": "Analisis dampak kenaikan tarif PPN menjadi 11% dan strategi mitigasi.",
+      "content": "<h2>Latar Belakang Perubahan</h2><p>PMK No. 18/2025 menetapkan kenaikan tarif PPN dari 10% menjadi 11%...</p>"
+    },
+    {
+      "id": "tax-002",
+      "title": "Pemotongan PPh Pasal 23 atas Jasa Konsultan",
+      "mainCategory": "Pajak",
+      "subcategory": "PPh 23",
+      "category": "Pemotongan",
+      "date": "2025-02-12",
+      "author": "Ari Wibowo, S.E.",
+      "excerpt": "Panduan praktis pemotongan PPh Pasal 23 untuk jasa konsultan.",
+      "content": "<h2>Jenis Jasa yang Dipotong PPh 23</h2><p>Berdasarkan PMK-141/PMK.03/2015, jasa konsultan termasuk...</p>"
+    }
+  ],
+  "court_decisions": [
+    {
+      "id": "put-001",
+      "title": "Putusan PTUN Jakarta No. 123/PP/M.II/2025",
+      "mainCategory": "Putusan",
+      "category": "KUP",
+      "subcategory": "Keberatan",
+      "date": "2025-02-15",
+      "case_number": "123/PP/M.II/2025",
+      "summary": "Resume putusan mengenai pengajuan keberatan atas SKPKB"
+    }
+  ],
+  "statistics": {
+    "total_articles": 156,
+    "accounting": 42,
+    "tax": 87,
+    "court_decisions": 48,
+    "supreme_court": 12,
+    "judicial_review": 8
+  }
+}
